@@ -8,37 +8,62 @@ import java.util.HashMap;
 
 public abstract class SequenceAnalysis {
 
+    private String reference;
+    private SequenceFile sequences;
+    private MutationFile mutations;
+    private HashMap<String, Double> resistances;
+
     public SequenceAnalysis(String reference, SequenceFile sequences, MutationFile mutations) {
+        this.reference = reference;
+        this.sequences = sequences;
+        this.mutations = mutations;
     }
 
     public abstract void calculateResistances();
 
     public HashMap<String, Double> getResistances() {
-        return null;
+        if (resistances == null) {
+            calculateResistances();
+        }
+        return resistances;
+    }
+
+    protected void setResistances(HashMap<String, Double> resistances) {
+        this.resistances = resistances;
     }
 
     public String getBestDrug() {
-        return "";
+        HashMap<String, Double> r = getResistances();
+        String best = null;
+        for (String drug : r.keySet()) {
+            if (best == null || r.get(drug) < r.get(best)) {
+                best = drug;
+            }
+        }
+        return best;
     }
 
     public double getBestDrugResistance() {
-        return 0;
+        return getResistances().get(getBestDrug());
     }
 
-
     public String getDrugDescriptions() {
-        return "";
+        StringBuilder sb = new StringBuilder();
+        for (String drug : getResistances().keySet()) {
+            sb.append(drug).append(": ").append(getResistances().get(drug)).append("\n");
+        }
+        return sb.toString();
     }
 
     public SequenceFile getSequences() {
-        return null;
+        return sequences;
     }
 
     public MutationFile getMutations() {
-        return null;
+        return mutations;
     }
 
     public String getReference() {
-        return "";
+        return reference;
     }
 }

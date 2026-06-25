@@ -7,19 +7,35 @@ import org.htw.prog2.aufgabe1.analysis.SequenceAnalysisManager;
 public class HIVDiagnosticsCLI {
 
     public HIVDiagnosticsCLI(String[] args) {
+        CommandLine cmd = parseOptions(args);
+        if (cmd == null) {
+            System.out.println("Invalid arguments. Required: -r <reference> -p <sequences> -m <mutations> -d <drug>");
+            return;
+        }
+        try {
+            SequenceAnalysis analysis = SequenceAnalysisManager.performAnalysis(
+                    cmd.getOptionValue('r'),
+                    cmd.getOptionValue('p'),
+                    cmd.getOptionValue('m')
+            );
+            System.out.println(analysis.getDrugDescriptions());
+            System.out.println("Best drug: " + analysis.getBestDrug());
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
-    /**
-     * Parst die Kommandozeilenargumente. Gibt null zurück, falls:
-     * <ul>
-     *     <li>Ein Fehler beim Parsen aufgetreten ist (z.B. eins der erforderlichen Argumente nicht angegeben wurde)</li>
-     *     <li>Bei -m, -d und -r nicht die gleiche Anzahl an Argumenten angegeben wurde</li>
-     * </ul>
-     * @param args Array mit Kommandozeilen-Argumenten
-     * @return CommandLine-Objekt mit geparsten Optionen
-     */
-
     public static CommandLine parseOptions(String[] args) {
-        return null;
+        Options options = new Options();
+        options.addRequiredOption("m", "mutationfiles", true, "Path to mutation patterns CSV file");
+        options.addRequiredOption("d", "drugnames", true, "Drug name");
+        options.addRequiredOption("r", "references", true, "Path to reference FASTA file");
+        options.addRequiredOption("p", "patientseqs", true, "Path to patient sequences file");
+
+        try {
+            return new DefaultParser().parse(options, args);
+        } catch (ParseException e) {
+            return null;
+        }
     }
 }

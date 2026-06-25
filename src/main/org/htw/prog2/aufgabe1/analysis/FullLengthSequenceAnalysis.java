@@ -13,6 +13,25 @@ public class FullLengthSequenceAnalysis extends SequenceAnalysis {
     }
 
     public void calculateResistances() {
+        HashMap<String, Double> resistances = new HashMap<>();
+
+        for (String drug : getMutations().getDrugs()) {
+            resistances.put(drug, 0.0);
+        }
+
+        for (Mutation mutation : getMutations().getMutations()) {
+            String expectedSequence = mutation.getSequence(getReference());
+            if (getSequences().containsSequence(expectedSequence)) {
+
+                for (String drug : mutation.getResistances().keySet()) {
+                    double current = resistances.getOrDefault(drug, 0.0);
+                    double found = mutation.getResistances().get(drug);
+                    resistances.put(drug, Math.max(current, found));
+                }
+            }
+        }
+
+        setResistances(resistances);
     }
 
 }
